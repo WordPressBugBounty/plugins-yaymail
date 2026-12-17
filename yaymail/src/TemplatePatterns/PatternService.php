@@ -14,6 +14,27 @@ class PatternService {
     protected $patterns = [];
 
     /**
+     * @var bool
+     */
+    protected $loaded = false;
+
+    /**
+     * Discover and register patterns on first actual use, instead of on
+     * every request regardless of whether anything needs them.
+     *
+     * @return void
+     */
+    protected function ensure_loaded() {
+        if ( $this->loaded ) {
+            return;
+        }
+
+        $this->loaded = true;
+
+        PatternsLoader::get_instance();
+    }
+
+    /**
      * @param BasePattern $section_template_instance SectionTemplate object
      */
     public function register( BasePattern $pattern_instance ) {
@@ -46,10 +67,14 @@ class PatternService {
     }
 
     public function get_list() {
+        $this->ensure_loaded();
+
         return $this->patterns;
     }
 
     public function get_list_data() {
+        $this->ensure_loaded();
+
         return array_map(
             function( BasePattern $item ) {
                 return $item->get_raw_data();

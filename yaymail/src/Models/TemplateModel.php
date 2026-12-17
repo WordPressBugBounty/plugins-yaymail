@@ -537,8 +537,21 @@ class TemplateModel {
             'global_header_settings'   => isset( $global_header_settings ) ? $global_header_settings : [],
             'global_footer_settings'   => isset( $global_footer_settings ) ? $global_footer_settings : [],
             'preheader'                => isset( $preheader ) ? $preheader : YayMailTemplate::DEFAULT_DATA['preheader'],
-            'email_subject'            => self::get_email_subject( $template_name ),
+            'email_subject'            => self::is_language_design( $language ?? '' )
+                ? (string) get_post_meta( $template_post_id, self::$meta_keys['email_subject'], true )
+                : self::get_email_subject( $template_name ),
+            'default_email_subject'    => self::get_email_subject( $template_name ),
         ];
+    }
+
+    /**
+     * Whether a design belongs to a non-default language (same defaults as query_template()).
+     *
+     * @param string $language Language meta of the design.
+     * @return bool
+     */
+    public static function is_language_design( $language ) {
+        return ! in_array( (string) $language, [ '', 'en', 'en_US' ], true );
     }
 
     /**
@@ -553,13 +566,21 @@ class TemplateModel {
     }
 
     /**
-     * Save email subject to WooCommerce email settings (same option as Woo admin).
+     * Save email subject: a language design keeps its own in post meta, because the
+     * WooCommerce option is shared by every language; the default design writes the
+     * WooCommerce option (same as Woo admin).
      *
+     * @param int    $template_id   Design post id.
      * @param string $template_name Email / template id.
      * @param string $subject       Subject line.
      */
-    public static function save_email_subject( $template_name, $subject ) {
+    public static function save_email_subject( $template_id, $template_name, $subject ) {
         if ( ! is_string( $template_name ) || '' === $template_name ) {
+            return;
+        }
+
+        if ( self::is_language_design( get_post_meta( $template_id, self::$meta_keys['language'], true ) ) ) {
+            update_post_meta( $template_id, self::$meta_keys['email_subject'], sanitize_text_field( $subject ) );
             return;
         }
 

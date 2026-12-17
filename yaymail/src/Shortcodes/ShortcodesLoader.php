@@ -53,6 +53,10 @@ class ShortcodesLoader {
                     StockNotificationShortcodes::get_instance(),
                     VerifyEmailShortcodes::get_instance(),
                     OrderWithdrawalShortcodes::get_instance(),
+                    /**
+                    * @since 4.4.10
+                    */
+                    PaymentGatewayEnabledShortcodes::get_instance(),
                 ]
             );
         }

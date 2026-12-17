@@ -15,6 +15,27 @@ class SectionTemplateService {
     protected $sections = [];
 
     /**
+     * @var bool
+     */
+    protected $loaded = false;
+
+    /**
+     * Discover and register section templates on first actual use, instead
+     * of on every request regardless of whether anything needs them.
+     *
+     * @return void
+     */
+    protected function ensure_loaded() {
+        if ( $this->loaded ) {
+            return;
+        }
+
+        $this->loaded = true;
+
+        SectionTemplatesLoader::get_instance();
+    }
+
+    /**
      * @param BaseSectionTemplate $section_template_instance SectionTemplate object
      */
     public function register( BaseSectionTemplate $section_template_instance ) {
@@ -37,10 +58,14 @@ class SectionTemplateService {
     }
 
     public function get_list() {
+        $this->ensure_loaded();
+
         return $this->sections;
     }
 
     public function get_list_data() {
+        $this->ensure_loaded();
+
         return array_map(
             function( BaseSectionTemplate $item ) {
                 return $item->get_raw_data();

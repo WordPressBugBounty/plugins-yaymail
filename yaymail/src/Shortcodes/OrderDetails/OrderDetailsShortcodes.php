@@ -3,6 +3,7 @@
 namespace YayMail\Shortcodes\OrderDetails;
 
 use YayMail\Utils\Helpers;
+use YayMail\Utils\ShortcodeDateFormat;
 use YayMail\Utils\TemplateHelpers;
 use YayMail\Utils\SingletonTrait;
 use YayMail\Abstracts\BaseShortcode;
@@ -36,7 +37,11 @@ class OrderDetailsShortcodes extends BaseShortcode {
         ];
         $shortcodes[] = [
             'name'        => 'yaymail_order_date',
-            'description' => __( 'Order Date', 'yaymail' ),
+            'description' => sprintf(
+                /* translators: %s: example shortcode attribute, e.g. format="d/m/Y" */
+                __( 'Order Date (add %s to change the date format)', 'yaymail' ),
+                'format="d/m/Y"'
+            ),
             'group'       => 'order_details',
             'callback'    => [ $this, 'yaymail_order_date' ],
         ];
@@ -474,15 +479,17 @@ class OrderDetailsShortcodes extends BaseShortcode {
         return esc_url( $view_order_url );
     }
 
-    public function yaymail_order_date( $data ) {
+    public function yaymail_order_date( $data, $shortcode_atts = [] ) {
 
-        $render_data = isset( $data['render_data'] ) ? $data['render_data'] : [];
+        $render_data    = isset( $data['render_data'] ) ? $data['render_data'] : [];
+        $is_placeholder = isset( $data['is_placeholder'] ) ? $data['is_placeholder'] : false;
+        $default_format = ShortcodeDateFormat::get_wc_date_format();
 
         if ( ! empty( $render_data['is_sample'] ) ) {
             /**
              * Is sample order
              */
-            return date_i18n( function_exists( 'wc_date_format' ) ? wc_date_format() : get_option( 'date_format' ) );
+            return ShortcodeDateFormat::render( current_time( 'timestamp' ), $shortcode_atts, $default_format, $is_placeholder ); // phpcs:ignore WordPress.DateTime.CurrentTimeTimestamp.Requested
         }
 
         $order = Helpers::get_order_from_shortcode_data( $render_data );
@@ -500,7 +507,7 @@ class OrderDetailsShortcodes extends BaseShortcode {
             return '';
         }
 
-        return $order_created_date->date_i18n( function_exists( 'wc_date_format' ) ? wc_date_format() : get_option( 'date_format' ) );
+        return ShortcodeDateFormat::render( $order_created_date->getOffsetTimestamp(), $shortcode_atts, $default_format, $is_placeholder );
     }
 
     public function yaymail_order_status( $data ) {

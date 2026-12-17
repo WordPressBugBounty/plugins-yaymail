@@ -10,6 +10,8 @@ use YayMail\Controllers\PostController;
 use YayMail\Controllers\ProductController;
 use YayMail\Controllers\AddonController;
 use YayMail\Controllers\TemplateLibraryController;
+use YayMail\Controllers\LanguageSlugFixController;
+use YayMail\Controllers\HealthController;
 
 /**
  * YayMail Rest API
@@ -38,6 +40,8 @@ class RestAPI {
         ProductController::get_instance();
         AddonController::get_instance();
         TemplateLibraryController::get_instance();
+        HealthController::get_instance();
+        LanguageSlugFixController::get_instance();
         do_action( 'yaymail_init_rest_controllers' );
     }
 }

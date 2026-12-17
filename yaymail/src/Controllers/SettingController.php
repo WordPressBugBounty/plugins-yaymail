@@ -3,6 +3,9 @@
 namespace YayMail\Controllers;
 
 use YayMail\Abstracts\BaseController;
+use YayMail\Health\HealthLog;
+use YayMail\Health\UpdateRecheck;
+use YayMail\Models\ExperimentalFeatures;
 use YayMail\Models\SettingModel;
 use YayMail\Utils\SingletonTrait;
 
@@ -37,6 +40,29 @@ class SettingController extends BaseController {
                 ],
             ]
         );
+
+        register_rest_route(
+            YAYMAIL_REST_NAMESPACE,
+            '/settings/experimental',
+            [
+                [
+                    'methods'             => \WP_REST_Server::EDITABLE,
+                    'callback'            => [ $this, 'exec_update_experimental_feature' ],
+                    'permission_callback' => [ $this, 'permission_callback' ],
+                    'args'                => [
+                        'feature' => [
+                            'type'              => 'string',
+                            'required'          => true,
+                            'validate_callback' => [ ExperimentalFeatures::class, 'is_known' ],
+                        ],
+                        'enabled' => [
+                            'type'     => 'boolean',
+                            'required' => true,
+                        ],
+                    ],
+                ],
+            ]
+        );
     }
 
     public function exec_get_settings( \WP_REST_Request $request ) {
@@ -61,5 +87,20 @@ class SettingController extends BaseController {
             'success' => true,
             'data'    => $settings,
         ];
+    }
+
+    public function exec_update_experimental_feature( \WP_REST_Request $request ) {
+        return $this->exec( [ $this, 'update_experimental_feature' ], $request );
+    }
+
+    public function update_experimental_feature( \WP_REST_Request $request ) {
+        $feature = $request->get_param( 'feature' );
+        $enabled = (bool) $request->get_param( 'enabled' );
+        ExperimentalFeatures::update( $feature, $enabled );
+        if ( 'email_health' === $feature ) {
+            UpdateRecheck::forget();
+            HealthLog::clear();
+        }
+        return ExperimentalFeatures::get_all();
     }
 }

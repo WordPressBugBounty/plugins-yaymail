@@ -2,6 +2,7 @@
 
 namespace YayMail\Emails;
 
+use YayMail\Models\TemplateModel;
 use YayMail\Utils\Helpers;
 use YayMail\Utils\SingletonTrait;
 use YayMail\Utils\TemplateHelpers;
@@ -88,6 +89,13 @@ class EmailsLoader {
              */
             $yaymail_emails->register( \YayMail\Emails\CustomerVerifyEmail::get_instance() );
             $yaymail_emails->register( \YayMail\Emails\CustomerOrderWithdrawalRequested::get_instance() );
+
+            /**
+             * Payment gateway enabled (WC 10.6)
+             *
+             * @since 4.4.10
+             */
+            $yaymail_emails->register( \YayMail\Emails\AdminPaymentGatewayEnabled::get_instance() );
         }//end if
 
         $yaymail_emails->register( \YayMail\Emails\GlobalHeaderFooter::get_instance() );
@@ -112,13 +120,60 @@ class EmailsLoader {
 
             add_filter(
                 'woocommerce_email_subject_' . $email_id,
-                function( $subject, $object = null ) use ( $email_id ) {
-                    return self::render_subject_shortcodes( $subject, $object, $email_id );
+                function( $subject, $object = null, $email = null ) use ( $email_id ) {
+                    $subject = self::get_language_subject( $subject, $object, $email_id, $email );
+                    return self::render_subject_shortcodes( $subject, $object, $email_id, $email );
                 },
                 10,
-                2
+                3
             );
         }
+    }
+
+    /**
+     * Swap in the subject typed in the enabled design of the order's language.
+     * WooCommerce has a single subject for every language, so an empty one keeps it
+     * (and any WPML String Translation of it).
+     *
+     * @param string $subject  Subject after WooCommerce format_string().
+     * @param mixed  $object   Email object; a WC_Order for order emails.
+     * @param string $email_id WooCommerce email id (also the YayMail template name).
+     * @param mixed  $email    The WC_Email being sent.
+     * @return string
+     */
+    public static function get_language_subject( $subject, $object, $email_id, $email = null ) {
+        $email_data = yaymail_get_email( $email_id );
+        if ( empty( $email_data ) ) {
+            return $subject;
+        }
+
+        // Same language resolution as BaseEmail::load_template(), so the subject follows the body.
+        $order    = $object instanceof \WC_Order ? $object : null;
+        $language = apply_filters(
+            'yaymail_email_get_language',
+            $email_data->get_language( $order ),
+            $order,
+            [
+                'order' => $order,
+                'email' => $email,
+            ],
+            $email_data
+        );
+        if ( ! TemplateModel::is_language_design( $language ) ) {
+            return $subject;
+        }
+
+        $template = new YayMailTemplate( $email_id, $language );
+        if ( ! $template->is_enabled() ) {
+            return $subject;
+        }
+
+        $language_subject = (string) get_post_meta( $template->get_id(), YayMailTemplate::META_KEYS['email_subject'], true );
+        if ( '' === $language_subject ) {
+            return $subject;
+        }
+
+        return $email instanceof \WC_Email ? $email->format_string( $language_subject ) : $language_subject;
     }
 
     /**
@@ -129,9 +184,10 @@ class EmailsLoader {
      * @param string $subject  Subject after WooCommerce format_string().
      * @param mixed  $object    Email object; a WC_Order for order emails.
      * @param string $email_id  WooCommerce email id (also the YayMail template name).
+     * @param mixed  $email     The WC_Email being sent; render data for emails that aren't about an order.
      * @return string
      */
-    public static function render_subject_shortcodes( $subject, $object, $email_id ) {
+    public static function render_subject_shortcodes( $subject, $object, $email_id, $email = null ) {
         if ( ! is_string( $subject ) || false === strpos( $subject, '[' ) ) {
             return $subject;
         }
@@ -141,10 +197,17 @@ class EmailsLoader {
             return $subject;
         }
 
-        $order         = ( $object instanceof \WC_Order ) ? $object : null;
+        if ( $object instanceof \WC_Order ) {
+            $render_data = [ 'order' => $object ];
+        } elseif ( $email instanceof \WC_Email ) {
+            $render_data = [ 'email' => $email ];
+        } else {
+            $render_data = [];
+        }
+
         $executor_data = [
             'template'       => $template,
-            'render_data'    => $order ? [ 'order' => $order ] : [],
+            'render_data'    => $render_data,
             'settings'       => yaymail_settings(),
             // Real send: resolve to actual values, never editor placeholder tokens.
             'is_placeholder' => false,

@@ -44,7 +44,62 @@ class Logger {
 
         // Clean up old log files (only if filesystem is available)
         if ( $this->wp_filesystem ) {
+            $this->protect_directory();
             $this->cleanup_old_logs();
+        }
+    }
+
+    /**
+     * Blocks web access to the log directory: index.php stops directory listing,
+     * .htaccess denies direct requests on Apache. Nginx ignores both, so file names
+     * also carry a secret suffix (see get_log_file_name()).
+     */
+    private function protect_directory() {
+        if ( ! $this->wp_filesystem->is_dir( $this->log_directory ) ) {
+            return;
+        }
+
+        $files = [
+            'index.php' => '<?php' . PHP_EOL . '// Silence is golden.' . PHP_EOL,
+            '.htaccess' => '<IfModule mod_authz_core.c>' . PHP_EOL . '    Require all denied' . PHP_EOL . '</IfModule>' . PHP_EOL . '<IfModule !mod_authz_core.c>' . PHP_EOL . '    Deny from all' . PHP_EOL . '</IfModule>' . PHP_EOL,
+        ];
+
+        foreach ( $files as $name => $content ) {
+            $path = $this->log_directory . '/' . $name;
+            if ( ! $this->wp_filesystem->exists( $path ) ) {
+                $this->wp_filesystem->put_contents( $path, $content, FS_CHMOD_FILE );
+            }
+        }
+    }
+
+    private function get_log_file_suffix() {
+        if ( function_exists( 'wp_hash' ) ) {
+            return wp_hash( 'yaymail-logs' );
+        }
+        return md5( 'yaymail-logs' . ( defined( 'AUTH_SALT' ) ? AUTH_SALT : ABSPATH ) );
+    }
+
+    private function get_log_file_name( $date ) {
+        return $date . '-' . $this->get_log_file_suffix() . '.log';
+    }
+
+    /**
+     * Renames logs written before the suffix existed ('Y-m-d.log'), whose names can be guessed.
+     */
+    private function rename_legacy_logs( $files ) {
+        foreach ( $files as $file ) {
+            if ( ! preg_match( '/^(\d{4}-\d{2}-\d{2})\.log$/', $file['name'], $matches ) ) {
+                continue;
+            }
+            $legacy_path = $this->log_directory . '/' . $file['name'];
+            $new_path    = $this->log_directory . '/' . $this->get_log_file_name( $matches[1] );
+            if ( $this->wp_filesystem->exists( $new_path ) ) {
+                $content = $this->wp_filesystem->get_contents( $legacy_path ) . $this->wp_filesystem->get_contents( $new_path );
+                $this->wp_filesystem->put_contents( $new_path, $content, FS_CHMOD_FILE );
+                $this->wp_filesystem->delete( $legacy_path );
+            } else {
+                $this->wp_filesystem->move( $legacy_path, $new_path );
+            }
         }
     }
 
@@ -77,6 +132,12 @@ class Logger {
             return;
         }
 
+        $this->rename_legacy_logs( $files );
+        $files = $this->wp_filesystem->dirlist( $this->log_directory );
+        if ( ! is_array( $files ) ) {
+            return;
+        }
+
         // Filter only log files
         $log_files = array_filter(
             $files,
@@ -85,7 +146,7 @@ class Logger {
             }
         );
 
-        // Sort log files by name (assuming the name is in the format 'Y-m-d.log')
+        // Sort log files by name (format 'Y-m-d-<suffix>.log', so newest first)
         usort(
             $log_files,
             function( $a, $b ) {
@@ -113,7 +174,7 @@ class Logger {
 
         // Get the current date to create a log file for each day, based on local time
         $date     = current_time( 'Y-m-d' );
-        $log_file = $this->log_directory . '/' . $date . '.log';
+        $log_file = $this->log_directory . '/' . $this->get_log_file_name( $date );
 
         // Construct the log message with a timestamp based on local time
         $timestamp   = current_time( 'Y-m-d H:i:s' );

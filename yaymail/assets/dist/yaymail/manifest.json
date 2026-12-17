@@ -185,14 +185,14 @@
     "src": "features/email-customizer/components/notice/notice-icon.svg"
   },
   "yaymail-main.css": {
-    "file": "yaymail-main-8b4cf375.css",
+    "file": "yaymail-main-42ec219a.css",
     "src": "yaymail-main.css"
   },
   "yaymail-main.tsx": {
     "css": [
-      "yaymail-main-8b4cf375.css"
+      "yaymail-main-42ec219a.css"
     ],
-    "file": "yaymail-main.tsx-710850a5.js",
+    "file": "yaymail-main.tsx-f3ebc73d.js",
     "imports": [
       "_vendor_antd_form-0d5fa2d8.js",
       "_vendor_antd_table-36a06472.js"

@@ -34,6 +34,7 @@ class AddonModel {
                         'ENR_Email_Customer_Trial_Ending_Reminder',
                         'WCS_Email_Completed_Renewal_Order',
                         'WCS_Email_Cancelled_Subscription',
+                        'WCS_Email_Customer_Cancelled_Subscription',
                         'WCS_Email_Completed_Switch_Order',
                         'WCS_Email_Customer_Payment_Retry',
                         'WCS_Email_Customer_Renewal_Invoice',

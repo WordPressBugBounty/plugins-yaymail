@@ -228,7 +228,7 @@ class TemplateController extends BaseController {
 
         if ( isset( $data['email_subject'] ) ) {
             $template_name = get_post_meta( (int) $id, YayMailTemplate::META_KEYS['name'], true );
-            $this->model::save_email_subject( $template_name, $data['email_subject'] );
+            $this->model::save_email_subject( (int) $id, $template_name, $data['email_subject'] );
         }
 
         return $this->model::update( $id, $update_data, true );

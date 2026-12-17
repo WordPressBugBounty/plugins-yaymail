@@ -212,8 +212,13 @@ class SettingsPage {
                             : Localize::get_global_headers_footers(
                                 $current_platform ? $current_platform->ghf_option_key() : 'yaymail_global_header_footer'
                             ),
-                        'section_templates'      => SectionTemplateService::get_instance()->get_list_data(),
+                        // 'patterns' must be resolved before 'section_templates': PatternService
+                        // attaches each pattern to its section as a side effect of loading, and
+                        // SectionTemplateService snapshots each section's patterns by value —
+                        // resolving section_templates first would ship every section with an
+                        // empty patterns array.
                         'patterns'               => PatternService::get_instance()->get_list_data(),
+                        'section_templates'      => SectionTemplateService::get_instance()->get_list_data(),
                     ],
                     'colors'                         => [
                         'default_background_color'         => YAYMAIL_COLOR_BACKGROUND_DEFAULT,
@@ -237,11 +242,13 @@ class SettingsPage {
                     'is_critical_migration_required' => MigrationModel::get_instance()->check_if_critical_migration_required(),
                     'supported_plugins'              => SupportedPlugins::get_instance()->get_slug_name_supported_plugins(),
                     'show_multi_select_notice'       => get_option( 'yaymail_show_multi_select_notice', 'yes' ),
+                    'date_locale'                    => $this->get_date_locale(),
                     'viewed_new_elements'            => ! empty( get_option( 'yaymail_viewed_new_elements', [] ) ) ? get_option( 'yaymail_viewed_new_elements' ) : [],
                     'ghf_disallowed_element_types'   => yaymail_get_ghf_disallowed_element_types(),
                     'platform'                       => $current_platform ? $current_platform->key() : 'yaymail',
                     'version'                        => yaymail_version(),
                     'woocommerce_email_styles'       => $this->get_scoped_woocommerce_email_styles(),
+                    'experimental_features'          => \YayMail\Models\ExperimentalFeatures::get_all(),
                 ],
                 apply_filters( 'yaymail_additional_localized_variables', [] )
             )
@@ -325,5 +332,46 @@ class SettingsPage {
             wp_dequeue_script( 'real-media-library-rml' );
             wp_dequeue_style( 'real-category-library-admin' );
         }
+    }
+
+    /**
+     * Translated month/day names and meridiems from WP_Locale, so the editor canvas
+     * can format date shortcodes (format="…") the way date_i18n() will in the email.
+     */
+    private function get_date_locale() {
+        global $wp_locale;
+
+        if ( ! $wp_locale instanceof \WP_Locale ) {
+            return [];
+        }
+
+        $months         = [];
+        $months_abbrev  = [];
+        $weekdays       = [];
+        $weekdays_short = [];
+
+        for ( $month = 1; $month <= 12; $month++ ) {
+            $months[]        = $wp_locale->get_month( $month );
+            $months_abbrev[] = $wp_locale->get_month_abbrev( $wp_locale->get_month( $month ) );
+        }
+
+        // Sunday first, as Day.js expects.
+        for ( $weekday = 0; $weekday <= 6; $weekday++ ) {
+            $weekdays[]       = $wp_locale->get_weekday( $weekday );
+            $weekdays_short[] = $wp_locale->get_weekday_abbrev( $wp_locale->get_weekday( $weekday ) );
+        }
+
+        return [
+            'months'         => $months,
+            'months_short'   => $months_abbrev,
+            'weekdays'       => $weekdays,
+            'weekdays_short' => $weekdays_short,
+            'meridiem'       => [
+                'am' => $wp_locale->get_meridiem( 'am' ),
+                'pm' => $wp_locale->get_meridiem( 'pm' ),
+                'AM' => $wp_locale->get_meridiem( 'AM' ),
+                'PM' => $wp_locale->get_meridiem( 'PM' ),
+            ],
+        ];
     }
 }

@@ -4,7 +4,7 @@
 
 namespace Composer\Autoload;
 
-class ComposerStaticInit9972e72a77bede5a3e8da68100802c08
+class ComposerStaticInita75e777207e60db6f768782025c7cd06
 {
     public static $prefixLengthsPsr4 = array (
         'Y' => 
@@ -35,6 +35,7 @@ class ComposerStaticInit9972e72a77bede5a3e8da68100802c08
         'YayCommerce\\AdminShell\\License\\License' => __DIR__ . '/..' . '/yaycommerce/admin-shell/src/License/License.php',
         'YayCommerce\\AdminShell\\License\\LicenseAPI' => __DIR__ . '/..' . '/yaycommerce/admin-shell/src/License/LicenseAPI.php',
         'YayCommerce\\AdminShell\\License\\LicenseHandler' => __DIR__ . '/..' . '/yaycommerce/admin-shell/src/License/LicenseHandler.php',
+        'YayCommerce\\AdminShell\\License\\LicenseState' => __DIR__ . '/..' . '/yaycommerce/admin-shell/src/License/LicenseState.php',
         'YayCommerce\\AdminShell\\License\\PluginInfoFactory' => __DIR__ . '/..' . '/yaycommerce/admin-shell/src/License/PluginInfoFactory.php',
         'YayCommerce\\AdminShell\\License\\RestAPI' => __DIR__ . '/..' . '/yaycommerce/admin-shell/src/License/RestAPI.php',
         'YayCommerce\\AdminShell\\Menu\\ExternalPluginMenuAdapter' => __DIR__ . '/..' . '/yaycommerce/admin-shell/src/Menu/ExternalPluginMenuAdapter.php',
@@ -63,6 +64,7 @@ class ComposerStaticInit9972e72a77bede5a3e8da68100802c08
         'YayMailScoped\\YayCommerce\\AdminShell\\License\\License' => __DIR__ . '/../..' . '/vendor-prefixed/src/License/License.php',
         'YayMailScoped\\YayCommerce\\AdminShell\\License\\LicenseAPI' => __DIR__ . '/../..' . '/vendor-prefixed/src/License/LicenseAPI.php',
         'YayMailScoped\\YayCommerce\\AdminShell\\License\\LicenseHandler' => __DIR__ . '/../..' . '/vendor-prefixed/src/License/LicenseHandler.php',
+        'YayMailScoped\\YayCommerce\\AdminShell\\License\\LicenseState' => __DIR__ . '/../..' . '/vendor-prefixed/src/License/LicenseState.php',
         'YayMailScoped\\YayCommerce\\AdminShell\\License\\PluginInfoFactory' => __DIR__ . '/../..' . '/vendor-prefixed/src/License/PluginInfoFactory.php',
         'YayMailScoped\\YayCommerce\\AdminShell\\License\\RestAPI' => __DIR__ . '/../..' . '/vendor-prefixed/src/License/RestAPI.php',
         'YayMailScoped\\YayCommerce\\AdminShell\\Menu\\ExternalPluginMenuAdapter' => __DIR__ . '/../..' . '/vendor-prefixed/src/Menu/ExternalPluginMenuAdapter.php',
@@ -99,6 +101,8 @@ class ComposerStaticInit9972e72a77bede5a3e8da68100802c08
         'YayMail\\Constants\\TemplatesData' => __DIR__ . '/../..' . '/src/Constants/TemplatesData.php',
         'YayMail\\Constants\\YayMailStyles' => __DIR__ . '/../..' . '/src/Constants/YayMailStyles.php',
         'YayMail\\Controllers\\AddonController' => __DIR__ . '/../..' . '/src/Controllers/AddonController.php',
+        'YayMail\\Controllers\\HealthController' => __DIR__ . '/../..' . '/src/Controllers/HealthController.php',
+        'YayMail\\Controllers\\LanguageSlugFixController' => __DIR__ . '/../..' . '/src/Controllers/LanguageSlugFixController.php',
         'YayMail\\Controllers\\MigrationController' => __DIR__ . '/../..' . '/src/Controllers/MigrationController.php',
         'YayMail\\Controllers\\PostController' => __DIR__ . '/../..' . '/src/Controllers/PostController.php',
         'YayMail\\Controllers\\ProductController' => __DIR__ . '/../..' . '/src/Controllers/ProductController.php',
@@ -143,6 +147,7 @@ class ComposerStaticInit9972e72a77bede5a3e8da68100802c08
         'YayMail\\Elements\\TextList' => __DIR__ . '/../..' . '/src/Elements/TextList.php',
         'YayMail\\Elements\\Title' => __DIR__ . '/../..' . '/src/Elements/Title.php',
         'YayMail\\Elements\\Video' => __DIR__ . '/../..' . '/src/Elements/Video.php',
+        'YayMail\\Emails\\AdminPaymentGatewayEnabled' => __DIR__ . '/../..' . '/src/Emails/AdminPaymentGatewayEnabled.php',
         'YayMail\\Emails\\CancelledOrder' => __DIR__ . '/../..' . '/src/Emails/CancelledOrder.php',
         'YayMail\\Emails\\CustomerCancelledOrder' => __DIR__ . '/../..' . '/src/Emails/CustomerCancelledOrder.php',
         'YayMail\\Emails\\CustomerCompletedOrder' => __DIR__ . '/../..' . '/src/Emails/CustomerCompletedOrder.php',
@@ -173,6 +178,15 @@ class ComposerStaticInit9972e72a77bede5a3e8da68100802c08
         'YayMail\\Engine\\Backend\\SettingsPage' => __DIR__ . '/../..' . '/src/Engine/Backend/SettingsPage.php',
         'YayMail\\Engine\\RestAPI' => __DIR__ . '/../..' . '/src/Engine/RestAPI.php',
         'YayMail\\GlobalHeaderFooter' => __DIR__ . '/../..' . '/src/GlobalHeaderFooter.php',
+        'YayMail\\Health\\Checks\\DisabledWooEmailCheck' => __DIR__ . '/../..' . '/src/Health/Checks/DisabledWooEmailCheck.php',
+        'YayMail\\Health\\Checks\\LanguageCodeCheck' => __DIR__ . '/../..' . '/src/Health/Checks/LanguageCodeCheck.php',
+        'YayMail\\Health\\Checks\\RenderErrorCheck' => __DIR__ . '/../..' . '/src/Health/Checks/RenderErrorCheck.php',
+        'YayMail\\Health\\Checks\\UnknownLanguageCheck' => __DIR__ . '/../..' . '/src/Health/Checks/UnknownLanguageCheck.php',
+        'YayMail\\Health\\DefaultDesignsQuery' => __DIR__ . '/../..' . '/src/Health/DefaultDesignsQuery.php',
+        'YayMail\\Health\\HealthCheck' => __DIR__ . '/../..' . '/src/Health/HealthCheck.php',
+        'YayMail\\Health\\HealthChecks' => __DIR__ . '/../..' . '/src/Health/HealthChecks.php',
+        'YayMail\\Health\\HealthLog' => __DIR__ . '/../..' . '/src/Health/HealthLog.php',
+        'YayMail\\Health\\UpdateRecheck' => __DIR__ . '/../..' . '/src/Health/UpdateRecheck.php',
         'YayMail\\I18n' => __DIR__ . '/../..' . '/src/I18n.php',
         'YayMail\\Initialize' => __DIR__ . '/../..' . '/src/Initialize.php',
         'YayMail\\Integrations\\AdminAndSiteEnhancements\\AdminAndSiteEnhancements' => __DIR__ . '/../..' . '/src/Integrations/AdminAndSiteEnhancements/AdminAndSiteEnhancements.php',
@@ -190,6 +204,7 @@ class ComposerStaticInit9972e72a77bede5a3e8da68100802c08
         'YayMail\\Migrations\\Versions\\Ver_4_0_7' => __DIR__ . '/../..' . '/src/Migrations/Versions/Ver_4_0_7.php',
         'YayMail\\Migrations\\Versions\\Ver_4_1_0' => __DIR__ . '/../..' . '/src/Migrations/Versions/Ver_4_1_0.php',
         'YayMail\\Models\\AddonModel' => __DIR__ . '/../..' . '/src/Models/AddonModel.php',
+        'YayMail\\Models\\ExperimentalFeatures' => __DIR__ . '/../..' . '/src/Models/ExperimentalFeatures.php',
         'YayMail\\Models\\LibraryTemplateModel' => __DIR__ . '/../..' . '/src/Models/LibraryTemplateModel.php',
         'YayMail\\Models\\MigrationModel' => __DIR__ . '/../..' . '/src/Models/MigrationModel.php',
         'YayMail\\Models\\PostModel' => __DIR__ . '/../..' . '/src/Models/PostModel.php',
@@ -216,6 +231,7 @@ class ComposerStaticInit9972e72a77bede5a3e8da68100802c08
         'YayMail\\Shortcodes\\OrderDetails\\OrderDetailsShortcodes' => __DIR__ . '/../..' . '/src/Shortcodes/OrderDetails/OrderDetailsShortcodes.php',
         'YayMail\\Shortcodes\\OrderMetaShortcodes' => __DIR__ . '/../..' . '/src/Shortcodes/OrderMetaShortcodes.php',
         'YayMail\\Shortcodes\\OrderWithdrawalShortcodes' => __DIR__ . '/../..' . '/src/Shortcodes/OrderWithdrawalShortcodes.php',
+        'YayMail\\Shortcodes\\PaymentGatewayEnabledShortcodes' => __DIR__ . '/../..' . '/src/Shortcodes/PaymentGatewayEnabledShortcodes.php',
         'YayMail\\Shortcodes\\PaymentsShortcodes' => __DIR__ . '/../..' . '/src/Shortcodes/PaymentsShortcodes.php',
         'YayMail\\Shortcodes\\RefundShortcodes' => __DIR__ . '/../..' . '/src/Shortcodes/RefundShortcodes.php',
         'YayMail\\Shortcodes\\ResetPasswordsShortcodes' => __DIR__ . '/../..' . '/src/Shortcodes/ResetPasswordsShortcodes.php',
@@ -335,10 +351,14 @@ class ComposerStaticInit9972e72a77bede5a3e8da68100802c08
         'YayMail\\TemplatePatterns\\SectionTemplates\\Offer' => __DIR__ . '/../..' . '/src/TemplatePatterns/SectionTemplates/Offer.php',
         'YayMail\\TemplatePatterns\\SectionTemplates\\Shipping' => __DIR__ . '/../..' . '/src/TemplatePatterns/SectionTemplates/Shipping.php',
         'YayMail\\Utils\\Helpers' => __DIR__ . '/../..' . '/src/Utils/Helpers.php',
+        'YayMail\\Utils\\LanguageSlugFixApplier' => __DIR__ . '/../..' . '/src/Utils/LanguageSlugFixApplier.php',
+        'YayMail\\Utils\\LanguageSlugFixPreviewRenderer' => __DIR__ . '/../..' . '/src/Utils/LanguageSlugFixPreviewRenderer.php',
+        'YayMail\\Utils\\LanguageSlugMismatchDetector' => __DIR__ . '/../..' . '/src/Utils/LanguageSlugMismatchDetector.php',
         'YayMail\\Utils\\Localize' => __DIR__ . '/../..' . '/src/Utils/Localize.php',
         'YayMail\\Utils\\Logger' => __DIR__ . '/../..' . '/src/Utils/Logger.php',
         'YayMail\\Utils\\OrderProgressVariantHelpers' => __DIR__ . '/../..' . '/src/Utils/OrderProgressVariantHelpers.php',
         'YayMail\\Utils\\SafeUnserializer' => __DIR__ . '/../..' . '/src/Utils/SafeUnserializer.php',
+        'YayMail\\Utils\\ShortcodeDateFormat' => __DIR__ . '/../..' . '/src/Utils/ShortcodeDateFormat.php',
         'YayMail\\Utils\\SingletonTrait' => __DIR__ . '/../..' . '/src/Utils/SingletonTrait.php',
         'YayMail\\Utils\\StyleInline' => __DIR__ . '/../..' . '/src/Utils/StyleInline.php',
         'YayMail\\Utils\\TemplateHelpers' => __DIR__ . '/../..' . '/src/Utils/TemplateHelpers.php',
@@ -353,9 +373,9 @@ class ComposerStaticInit9972e72a77bede5a3e8da68100802c08
     public static function getInitializer(ClassLoader $loader)
     {
         return \Closure::bind(function () use ($loader) {
-            $loader->prefixLengthsPsr4 = ComposerStaticInit9972e72a77bede5a3e8da68100802c08::$prefixLengthsPsr4;
-            $loader->prefixDirsPsr4 = ComposerStaticInit9972e72a77bede5a3e8da68100802c08::$prefixDirsPsr4;
-            $loader->classMap = ComposerStaticInit9972e72a77bede5a3e8da68100802c08::$classMap;
+            $loader->prefixLengthsPsr4 = ComposerStaticInita75e777207e60db6f768782025c7cd06::$prefixLengthsPsr4;
+            $loader->prefixDirsPsr4 = ComposerStaticInita75e777207e60db6f768782025c7cd06::$prefixDirsPsr4;
+            $loader->classMap = ComposerStaticInita75e777207e60db6f768782025c7cd06::$classMap;
 
         }, null, ClassLoader::class);
     }

@@ -19,11 +19,32 @@ class TemplateLibraryService {
     protected $templates = [];
 
     /**
+     * @var bool
+     */
+    protected $loaded = false;
+
+    /**
      * Constructor.
      *
      * @return void
      */
     protected function __construct() {
+    }
+
+    /**
+     * Discover and register code-defined templates on first actual use,
+     * instead of on every request regardless of whether anything needs them.
+     *
+     * @return void
+     */
+    protected function ensure_loaded() {
+        if ( $this->loaded ) {
+            return;
+        }
+
+        $this->loaded = true;
+
+        TemplateLibraryLoader::get_instance();
     }
 
     /**
@@ -55,6 +76,8 @@ class TemplateLibraryService {
      * @return array[]
      */
     public function get_list( $email_type ) {
+        $this->ensure_loaded();
+
         $results = [];
 
         foreach ( $this->templates as $template ) {

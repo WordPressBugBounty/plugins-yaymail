@@ -45,6 +45,7 @@ class YayMailTemplate {
         'global_header_settings'   => '_yaymail_global_header_settings',
         'global_footer_settings'   => '_yaymail_global_footer_settings',
         'preheader'                => '_yaymail_preheader',
+        'email_subject'            => '_yaymail_email_subject',
     ];
 
     public const DEFAULT_DATA = [

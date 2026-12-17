@@ -3,6 +3,7 @@
 namespace YayMail\Shortcodes;
 
 use YayMail\Utils\Helpers;
+use YayMail\Utils\ShortcodeDateFormat;
 use YayMail\Utils\SingletonTrait;
 use YayMail\Utils\Logger;
 /**
@@ -89,7 +90,13 @@ class OrderMetaShortcodes {
 
             $callback = 'order_meta_callback';
             if ( $field === 'pickup_date' || $field === 'delivery_date' ) {
-                $callback = 'date_meta_callback';
+                $callback    = 'date_meta_callback';
+                $description = sprintf(
+                    /* translators: 1: meta field description, 2: example shortcode attribute, e.g. format="d/m/Y" */
+                    __( '%1$s (add %2$s to change the date format)', 'yaymail' ),
+                    $description,
+                    'format="d/m/Y"'
+                );
             }
 
             $new_shortcode = [
@@ -123,13 +130,11 @@ class OrderMetaShortcodes {
         $meta_data = $meta_item->get_data();
         $value     = $meta_data['value'];
 
-        if ( ! empty( $shortcode_attrs['is_date'] ) ) {
-            $date = is_numeric( $value )
-                ? \DateTime::createFromFormat( 'U', $value )
-                : \DateTime::createFromFormat( 'Ymd', $value );
+        if ( ! empty( $shortcode_attrs['is_date'] ) && Helpers::is_true( $shortcode_attrs['is_date'] ) && is_scalar( $value ) ) {
+            $date = $this->parse_meta_date( (string) $value );
 
             if ( $date ) {
-                return date_i18n( function_exists( 'wc_date_format' ) ? wc_date_format() : get_option( 'date_format' ), $date->getTimestamp() );
+                return ShortcodeDateFormat::render( $date->getTimestamp(), $shortcode_attrs, ShortcodeDateFormat::get_wc_date_format(), ! empty( $data['is_placeholder'] ) );
             }
 
             $this->logger->log( "Order meta shortcode: field {$field} with value {$value} is not a valid date" );
@@ -149,7 +154,30 @@ class OrderMetaShortcodes {
         return $value;
     }
 
-    public function date_meta_callback( $data ) {
+    /**
+     * Parse an order meta value used with is_date="true".
+     *
+     * 8 digits is a Ymd date (20261201), checked before the Unix timestamp case because
+     * is_numeric() is true for it too and it would otherwise print a 1970 date.
+     *
+     * @param string $value Raw meta value.
+     * @return \DateTime|false
+     */
+    protected function parse_meta_date( $value ) {
+        if ( preg_match( '/^\d{8}$/', $value ) ) {
+            $date = \DateTime::createFromFormat( '!Ymd', $value, new \DateTimeZone( 'UTC' ) );
+            // Reject overflowed dates such as 20261341, which DateTime silently rolls over.
+            return $date && $date->format( 'Ymd' ) === $value ? $date : false;
+        }
+
+        if ( is_numeric( $value ) ) {
+            return \DateTime::createFromFormat( 'U', $value );
+        }
+
+        return false;
+    }
+
+    public function date_meta_callback( $data, $shortcode_attrs = [] ) {
         $meta_item = $data['meta_item'] ?? '';
 
         if ( empty( $meta_item ) || ! method_exists( $meta_item, 'get_data' ) ) {
@@ -164,7 +192,7 @@ class OrderMetaShortcodes {
         }
 
         if ( strtotime( $value ) ) {
-            return date_i18n( function_exists( 'wc_date_format' ) ? wc_date_format() : get_option( 'date_format' ), strtotime( $value ) );
+            return ShortcodeDateFormat::render( strtotime( $value ), $shortcode_attrs, ShortcodeDateFormat::get_wc_date_format(), ! empty( $data['is_placeholder'] ) );
         }
 
         return $value;

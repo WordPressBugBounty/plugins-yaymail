@@ -15,16 +15,27 @@ class LibraryTemplateSchema {
      * @return void
      */
     public static function maybe_create_table() {
+        // This runs on every 'init' request (see Initialize::init_modules()),
+        // so once we know the table exists, remember that in an autoloaded
+        // option instead of paying for a "SHOW TABLES" round trip on every
+        // single page load forever. The option is already in memory via
+        // WP's alloptions cache, so this check is effectively free.
+        if ( get_option( 'yaymail_library_table_created' ) ) {
+            return;
+        }
+
         global $wpdb;
 
         $table_name = LibraryTemplateModel::get_table_name();
 
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery, WordPress.DB.DirectDatabaseQuery.NoCaching
         if ( $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $table_name ) ) === $table_name ) {
+            update_option( 'yaymail_library_table_created', '1' );
             return;
         }
 
         self::create_table();
+        update_option( 'yaymail_library_table_created', '1' );
     }
 
     /**

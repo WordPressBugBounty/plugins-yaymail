@@ -9,13 +9,10 @@ use YayMail\Integrations\IntegrationsLoader;
 use YayMail\PostTypes\TemplatePostType;
 use YayMail\Shortcodes\ShortcodesLoader;
 use YayMail\Utils\SingletonTrait;
-use YayMail\TemplatePatterns\PatternsLoader;
-use YayMail\TemplatePatterns\SectionTemplatesLoader;
 use YayMail\PreviewEmail\PreviewEmailsLoader;
 use YayMail\Notices\NoticeMain;
 use YayMail\SocialIcons\SocialIconEndpoint;
 use YayMail\TemplateLibrary\LibraryTemplateSchema;
-use YayMail\TemplateLibrary\TemplateLibraryLoader;
 /**
  * YayMail Plugin Initializer
  *
@@ -82,6 +79,7 @@ class Initialize {
 
         if ( yaymail_is_wc_installed() ) {
             WooHandler::get_instance();
+            \YayMail\Health\UpdateRecheck::get_instance();
         }
 
         /**
@@ -92,18 +90,14 @@ class Initialize {
 
         /**
          * Core core filters
+         *
+         * SectionTemplatesLoader / PatternsLoader / TemplateLibraryLoader are
+         * intentionally NOT instantiated here: each scans a directory and builds
+         * every object, work only the email builder needs. They're loaded lazily
+         * from SectionTemplateService/PatternService/TemplateLibraryService the
+         * first time something asks for their data.
          */
-
-        SectionTemplatesLoader::get_instance();
-        PatternsLoader::get_instance();
-
-        // Template Library only ships WooCommerce order-email designs (Completed,
-        // RefundedOrder, NewOrder, ...). Skip its directory scan/class instantiation
-        // (41 files, ~23k lines) and the per-request "SHOW TABLES" check when
-        // WooCommerce isn't active -- it noticeably slows down every admin page load
-        // on WP-only (yaymagic-email-builder) sites for a feature they can't use.
         if ( yaymail_is_wc_installed() ) {
-            TemplateLibraryLoader::get_instance();
             LibraryTemplateSchema::maybe_create_table();
         }
 
